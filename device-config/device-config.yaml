@@ -1,7 +1,7 @@
 formatVersion: 1
 interfaceVersion: 1
 configId: 1001
-configVersion: 6
+configVersion: 7
 metadata:
   productName: Test Device
   productBrand: EpicECU
@@ -43,52 +43,52 @@ dataModels:
     subscription: { intervalMs: 500, responseTimeoutMs: 1000 }
     publish: { timeoutMs: 1000 }
     values:
-      - { id: starting-number, field: startingNumber, type: int32, writable: true, sample: 0 }
-      - { id: ending-number, field: endingNumber, type: int32, writable: true, sample: 20 }
-      - { id: value, field: counter, type: int32, writable: false, sample: 4 }
+      - { id: starting-number, field: startingNumber, type: int32, writable: true, default: 0, sample: 0 }
+      - { id: ending-number, field: endingNumber, type: int32, writable: true, default: 20, sample: 20 }
+      - { id: value, field: counter, type: int32, writable: false, default: 0, sample: 4 }
   - id: wiring
     shareId: 2
     messageType: fixtures.test.Share2
     subscription: { intervalMs: 1000, responseTimeoutMs: 1000 }
     publish: { timeoutMs: 1000 }
     values:
-      - { id: frequency-input-pin, field: frequencyInputPinId, type: pin-id, writable: true, sample: 101 }
-      - { id: digital-output-pin, field: digitalOutputPinId, type: pin-id, writable: true, sample: 102 }
-      - { id: analog-input-a-pin, field: analogInputAPinId, type: pin-id, writable: true, sample: 103 }
-      - { id: analog-input-b-pin, field: analogInputBPinId, type: pin-id, writable: true, sample: 104 }
+      - { id: frequency-input-pin, field: frequencyInputPinId, type: pin-id, writable: true, default: 101, sample: 101 }
+      - { id: digital-output-pin, field: digitalOutputPinId, type: pin-id, writable: true, default: 102, sample: 102 }
+      - { id: analog-input-a-pin, field: analogInputAPinId, type: pin-id, writable: true, default: 103, sample: 103 }
+      - { id: analog-input-b-pin, field: analogInputBPinId, type: pin-id, writable: true, default: 104, sample: 104 }
   - id: runtime
     shareId: 3
     messageType: fixtures.test.Share3
     subscription: { intervalMs: 500, responseTimeoutMs: 1000 }
     values:
-      - { id: loops-per-second, field: loopsPerSecond, type: int32, writable: false, sample: 10000 }
+      - { id: loops-per-second, field: loopsPerSecond, type: int32, writable: false, default: 0, sample: 10000 }
   - id: message
     shareId: 4
     messageType: fixtures.test.Share4
     subscription: { intervalMs: 500, responseTimeoutMs: 1000 }
     publish: { timeoutMs: 1000 }
     values:
-      - { id: welcome-text, field: welcomeText, type: string, writable: true, sample: Hello there! }
+      - { id: welcome-text, field: welcomeText, type: string, writable: true, default: Hello there!, sample: Hello there! }
   - id: general
     shareId: 5
     messageType: fixtures.test.Share5
     subscription: { intervalMs: 500, responseTimeoutMs: 1000 }
     publish: { timeoutMs: 1000 }
     values:
-      - { id: float-number, field: floatNumber, type: float, writable: true, sample: 23.45, constraints: { minimum: 0, maximum: 100, multipleOf: 0.05 } }
-      - { id: double-number, field: doubleNumber, type: double, writable: true, sample: 1.2345678910111213 }
-      - { id: ip-address, field: ipAddress, type: string, writable: true, sample: 192.168.1.5 }
-      - { id: port-number, field: portNumber, type: int32, writable: true, unit: metre, sample: 8080, constraints: { minimum: 0, maximum: 65535 } }
-      - { id: date-time, field: dateTime, type: string, writable: true, sample: '2023-08-01T00:00:00Z' }
-      - { id: boolean-value, field: booleanValue, type: boolean, writable: true, sample: true }
-      - { id: operating-mode, field: operatingMode, type: enumeration, writable: true }
+      - { id: float-number, field: floatNumber, type: float, writable: true, default: 23.45, sample: 23.45, constraints: { minimum: 0, maximum: 100, multipleOf: 0.05 } }
+      - { id: double-number, field: doubleNumber, type: double, writable: true, default: 1.2345678910111213, sample: 1.2345678910111213 }
+      - { id: ip-address, field: ipAddress, type: string, writable: true, default: 192.168.1.5, sample: 192.168.1.5 }
+      - { id: port-number, field: portNumber, type: int32, writable: true, unit: metre, default: 8080, sample: 8080, constraints: { minimum: 0, maximum: 65535 } }
+      - { id: date-time, field: dateTime, type: string, writable: true, default: '2023-08-01T00:00:00Z', sample: '2023-08-01T00:00:00Z' }
+      - { id: boolean-value, field: booleanValue, type: boolean, writable: true, default: true, sample: true }
+      - { id: operating-mode, field: operatingMode, type: enumeration, writable: true, default: 0 }
   - id: selection
     shareId: 6
     messageType: fixtures.test.Share6
     subscription: { intervalMs: 500, responseTimeoutMs: 1000 }
     publish: { timeoutMs: 1000 }
     values:
-      - { id: day-of-week, field: dayOfTheWeek, type: int32, writable: true, sample: 1, constraints: { minimum: 1, maximum: 7 } }
+      - { id: day-of-week, field: dayOfTheWeek, type: int32, writable: true, default: 1, sample: 1, constraints: { minimum: 1, maximum: 7 } }
   - id: memory
     shareId: 7
     messageType: fixtures.test.Share7
@@ -99,6 +99,7 @@ dataModels:
         field: memory
         type: bytes
         writable: true
+        default: { encoding: base64, data: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw== }
         sample: { encoding: base64, data: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw== }
         constraints: { minimumLength: 64, maximumLength: 64 }
   - id: table
@@ -119,6 +120,11 @@ dataModels:
           - { id: age, field: age, type: uint32 }
           - { id: enabled, field: enabled, type: boolean }
           - { id: status, field: status, type: enumeration }
+        default:
+          - { id: 1, name: Alex Morgan, suburb: Norwood, age: 34, enabled: true, status: 1 }
+          - { id: 2, name: Priya Shah, suburb: Glenelg, age: 28, enabled: true, status: 2 }
+          - { id: 3, name: Jordan Lee, suburb: Prospect, age: 45, enabled: false, status: 3 }
+          - { id: 4, name: Sam Taylor, suburb: Unley, age: 52, enabled: true, status: 1 }
         sample:
           - { id: 1, name: Alex Morgan, suburb: Norwood, age: 34, enabled: true, status: 1 }
           - { id: 2, name: Priya Shah, suburb: Glenelg, age: 28, enabled: true, status: 2 }
@@ -134,6 +140,9 @@ dataModels:
         field: curve
         type: lookup-table
         writable: true
+        default:
+          x_axis: { type: 4, unsigned_values: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] }
+          cells: { type: 2, unsigned_values: [35, 42, 52, 63, 72, 78, 74, 66] }
         sample:
           x_axis: { type: 4, unsigned_values: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] }
           cells: { type: 2, unsigned_values: [35, 42, 52, 63, 72, 78, 74, 66] }
@@ -141,14 +150,20 @@ dataModels:
         field: map
         type: lookup-table
         writable: true
+        default:
+          x_axis: { type: 4, unsigned_values: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] }
+          y_axis: { type: 2, unsigned_values: [0, 20, 40, 60, 80, 100] }
+          cells:
+            type: 7
+            float_values: [32, 35, 40, 45, 50, 52, 50, 46, 38, 42, 48, 54, 60, 63, 60, 55, 45, 50, 57, 64, 70, 73, 70, 64, 52, 58, 65, 72, 78, 82, 79, 72, 58, 64, 71, 78, 85, 90, 87, 80, 62, 68, 75, 82, 89, 95, 92, 85]
         sample:
           x_axis: { type: 4, unsigned_values: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] }
           y_axis: { type: 2, unsigned_values: [0, 20, 40, 60, 80, 100] }
           cells:
             type: 7
             float_values: [32, 35, 40, 45, 50, 52, 50, 46, 38, 42, 48, 54, 60, 63, 60, 55, 45, 50, 57, 64, 70, 73, 70, 64, 52, 58, 65, 72, 78, 82, 79, 72, 58, 64, 71, 78, 85, 90, 87, 80, 62, 68, 75, 82, 89, 95, 92, 85]
-      - { id: engine-speed, field: engineSpeed, type: float, writable: false, unit: revolutions-per-minute, sample: 500 }
-      - { id: load, field: load, type: float, writable: false, unit: percent, sample: 0 }
+      - { id: engine-speed, field: engineSpeed, type: float, writable: false, unit: revolutions-per-minute, default: 500, sample: 500 }
+      - { id: load, field: load, type: float, writable: false, unit: percent, default: 0, sample: 0 }
 formatters:
   - { id: number-basic, type: number, options: { precision: 3, grouping: false } }
   - { id: lookup-decimal, type: number, options: { precision: 2, grouping: false } }

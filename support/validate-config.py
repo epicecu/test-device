@@ -96,7 +96,7 @@ def main() -> None:
     assert value["formatVersion"] == 1
     assert value["interfaceVersion"] == 1
     assert value["configId"] == 1001
-    assert value["configVersion"] == 6
+    assert value["configVersion"] == 7
     header = DEVICE_HEADER.read_text(encoding="utf-8")
     version_match = re.search(
         r"PROGRAMMOR_TEST_DEVICE_CONFIG_VERSION\s*=\s*(\d+)", header
@@ -128,6 +128,21 @@ def main() -> None:
     }
     shares = {model["shareId"] for model in value["dataModels"]}
     assert shares == set(range(1, 10))
+    values = {
+        f'{model["id"]}.{item["id"]}': item
+        for model in value["dataModels"]
+        for item in model["values"]
+    }
+    assert all("default" in item for item in values.values())
+    for reference, item in values.items():
+        if "sample" in item and reference not in {
+            "counter.value",
+            "runtime.loops-per-second",
+        }:
+            assert item["default"] == item["sample"]
+    assert values["counter.value"]["default"] == 0
+    assert values["runtime.loops-per-second"]["default"] == 0
+    assert values["general.operating-mode"]["default"] == 0
     component_list = value["components"]
     component_ids = [component["id"] for component in component_list]
     assert len(component_ids) == len(set(component_ids))
