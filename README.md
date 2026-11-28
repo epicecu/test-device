@@ -16,7 +16,7 @@ or build output.
 - PJRC Teensy 4.1
 - USB RawHID `16c0:0486`
 - USB serial `16c0:0483`
-- Programmor Config 1001, development version 6
+- Programmor Config 1001, development version 7
 
 Ethernet is not supported by firmware `v0.2.0`.
 
@@ -115,7 +115,7 @@ It intentionally has no user OAuth credentials and cannot push to Cloud.
 
 Firmware SemVer is stored in `VERSION`. Common1 encodes it as
 `major * 1,000,000 + minor * 1,000 + patch`; release `v0.2.0` therefore reports
-`2000`. Development firmware reports `shares_version = 6`, matching the
+`2000`. Development firmware reports `shares_version = 7`, matching the
 repository-owned Config 1001 source and the Test adapter. App development
 stages this source directly; publishing Config 1001 remains a separate reviewed
 Cloud operation.
