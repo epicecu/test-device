@@ -16,7 +16,9 @@ extern "C" {
 
 namespace {
 constexpr corelib_link_id_t kLinkId = 1;
-constexpr size_t kPendingRequests = 8;
+// Config 1001 currently has nine independently polled Shares. Keep bounded
+// headroom for one aligned polling burst while the main loop drains responses.
+constexpr size_t kPendingRequests = 16;
 constexpr size_t kMaximumTransactionDataBytes = 512;
 constexpr size_t kTransactionEnvelopeBytes = 19;
 constexpr size_t kMaximumMessageBytes = 9 * CORELIB_FRAME_SIZE;
