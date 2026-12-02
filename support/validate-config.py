@@ -96,7 +96,7 @@ def main() -> None:
     assert value["formatVersion"] == 1
     assert value["interfaceVersion"] == 1
     assert value["configId"] == 1001
-    assert value["configVersion"] == 7
+    assert value["configVersion"] == 8
     header = DEVICE_HEADER.read_text(encoding="utf-8")
     version_match = re.search(
         r"PROGRAMMOR_TEST_DEVICE_CONFIG_VERSION\s*=\s*(\d+)", header
@@ -111,7 +111,9 @@ def main() -> None:
     }
     assert ("com.epicecu.programmor.adapter.test", "test") in profiles
     hid = profiles[("com.epicecu.programmor.adapter.hid", "usb-hid")]
-    assert hid["matches"] == [{"vendorId": 5824, "productId": 1158}]
+    assert hid["matches"] == [
+        {"vendorId": 5824, "productId": 1158, "usagePage": 65451, "usage": 512}
+    ]
     serial = profiles[("com.epicecu.programmor.adapter.serial", "serial")]
     assert serial == {
         "adapterId": "com.epicecu.programmor.adapter.serial",

@@ -16,7 +16,7 @@ or build output.
 - PJRC Teensy 4.1
 - USB RawHID `16c0:0486`
 - USB serial `16c0:0483`
-- Programmor Config 1001, development version 7
+- Programmor Config 1001, development version 8
 
 Ethernet is not supported by firmware `v0.2.0`.
 
