@@ -103,6 +103,15 @@ tasks:
     cmds:
       - task --dir {{.PROGRAMMOR_ADAPTERS_DIR}}/tests/test-client run MANIFEST={{.ROOT_DIR}}/tests/adapter-e2e-serial.json
 
+  ethernet:credentials:
+    desc: Generate local TLS test credentials for a Teensy board serial number
+    requires:
+      vars: [SERIAL]
+    env:
+      TEST_DEVICE_BOARD_SERIAL: '{{.SERIAL}}'
+    cmds:
+      - sh support/ethernet-credentials.sh "$TEST_DEVICE_BOARD_SERIAL"
+
   cloud:status:
     desc: Show environment-bound synchronisation state and the next safe action
     cmds:
@@ -126,7 +135,7 @@ tasks:
   format:check:
     desc: Check owned source formatting and whitespace
     cmds:
-      - '{{.CLANG_FORMAT}} --dry-run --Werror firmware/include/test_device.h firmware/src/main.cpp firmware/src/test_device.c tests/native/test_device_test.c'
+      - '{{.CLANG_FORMAT}} --dry-run --Werror firmware/include/*.h firmware/src/main.cpp firmware/src/test_device.c firmware/src/transports/*.cpp tests/native/test_device_test.c'
       - git diff --check
 
   all:

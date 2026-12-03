@@ -61,6 +61,23 @@ The firmware integrates:
   storage, interpolation and atomic Nanopb snapshots.
 
 Neither protocol handling nor lookup-table validation is reimplemented here.
+The two PlatformIO profiles select their own transport module and share the
+same device model and Corelib loop.
+
+### Prepare Ethernet test credentials
+
+The TLS credential helper is available for the Ethernet development work.
+The current firmware targets still build USB RawHID and USB serial.
+
+```sh
+task ethernet:credentials SERIAL=12345670
+```
+
+Use the actual board serial number reported by Programmor. OpenSSL creates a
+new private directory under the ignored `build/` directory. The board's test
+certificate uses the same device UUID as the firmware. Import only
+`ca.cert.pem` into App Developer Mode. Keep `ca.key.pem` and `device.key.pem`
+private and never publish a firmware image containing a local device key.
 
 ## Test
 
