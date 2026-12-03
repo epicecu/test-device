@@ -19,9 +19,16 @@ The initial 80 ms entropy deadline failed on the board. The successful probe
 allowed up to 1.2 seconds per entropy request and included the post-read TRNG
 workaround. A missing entropy source kept the TLS endpoint closed.
 
-The probe exercised the network stack and TLS independently of PFP. The
-shared firmware still needs a profile pinned to a reviewed Corelib stream
-revision. Acceptance for that profile includes exercising PFP framing,
-verifying the memory budget with the full demo model, opening a live App
-session, and testing physical link loss and recovery. Router LAN acceptance
-remains separate from the isolated DHCP tests above.
+## Direct live App session
+
+A temporary build combined the qualified TLS endpoint, the Test Device model
+and the local Corelib frame-stream implementation. A disposable App profile
+used a locally signed Config 1001 v8 with the Ethernet selector and the test
+CA. The App discovered the Teensy over the direct link, opened a live session
+and displayed the advancing hardware counter. Applying a starting number of
+5 reached the board and a fresh App process read it back. The App applied the
+original value of 0 and verified it after a second reconnect.
+
+The shared firmware still needs an Ethernet build profile pinned to a
+reviewed Corelib stream revision. Physical link-loss recovery, manual
+endpoint entry and a live App session on a router LAN remain to be verified.
