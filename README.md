@@ -79,6 +79,9 @@ certificate uses the same device UUID as the firmware. Import only
 `ca.cert.pem` into App Developer Mode. Keep `ca.key.pem` and `device.key.pem`
 private and never publish a firmware image containing a local device key.
 
+See [Ethernet qualification](docs/ethernet-qualification.md) for the probe
+results and the checks required for a complete Programmor session.
+
 ## Test
 
 ```sh
