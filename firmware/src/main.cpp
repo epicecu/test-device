@@ -120,12 +120,11 @@ void service_request() {
 void setup() {
   pinMode(kLedPin, OUTPUT);
   transport::begin();
-  const uint32_t serial = hardware_serial();
-  if (!programmor_test_device_init(&device, serial, PROGRAMMOR_FIRMWARE_VERSION,
-                                   millis())) {
+  if (!programmor_test_device_init(&device, PROGRAMMOR_REPORTED_SERIAL_NUMBER,
+                                   PROGRAMMOR_FIRMWARE_VERSION, millis())) {
     signal_failure(7u);
   }
-  if (!initialise_corelib(serial)) {
+  if (!initialise_corelib(hardware_serial())) {
     signal_failure(8u);
   }
   for (uint8_t pulse = 0u; pulse < 3u; ++pulse) {

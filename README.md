@@ -64,6 +64,19 @@ Neither protocol handling nor lookup-table validation is reimplemented here.
 The two PlatformIO profiles select their own transport module and share the
 same device model and Corelib loop.
 
+### Reported device identities
+
+Programmor shows a fixed demo identity for each firmware transport.
+
+| Transport | Firmware number | Serial number |
+| --- | ---: | ---: |
+| USB RawHID | 2001 | 21660310 |
+| USB serial | 2002 | 21660320 |
+| Ethernet (reserved) | 2003 | 21660330 |
+
+The Corelib node UUID still comes from the physical Teensy serial number.
+The fixed demo identities distinguish one board per transport in Programmor.
+
 ### Prepare Ethernet test credentials
 
 The TLS credential helper is available for the Ethernet development work.
@@ -73,7 +86,7 @@ The current firmware targets still build USB RawHID and USB serial.
 task ethernet:credentials SERIAL=12345670
 ```
 
-Use the actual board serial number reported by Programmor. OpenSSL creates a
+Use the physical board serial number shown by the USB host. OpenSSL creates a
 new private directory under the ignored `build/` directory. The board's test
 certificate uses the same device UUID as the firmware. Import only
 `ca.cert.pem` into App Developer Mode. Keep `ca.key.pem` and `device.key.pem`
