@@ -10,24 +10,10 @@ if ! printf '%s\n' "$version" |
   exit 1
 fi
 
-major=${version%%.*}
-remainder=${version#*.}
-minor=${remainder%%.*}
-patch=${remainder#*.}
-firmware_version=$((major * 1000000 + minor * 1000 + patch))
-
 validate() {
   tag=${RELEASE_TAG:-}
   test "$tag" = "v$version" || {
     echo "Release tag must equal v$version." >&2
-    exit 1
-  }
-  test "$major" -le 4294 && test "$minor" -le 999 && test "$patch" -le 999 || {
-    echo "VERSION cannot be represented in Common1 firmware_version." >&2
-    exit 1
-  }
-  grep -Fq -- "-D PROGRAMMOR_FIRMWARE_VERSION=$firmware_version" "$root/platformio.ini" || {
-    echo "PlatformIO firmware version does not match VERSION." >&2
     exit 1
   }
   git -C "$root" fetch --quiet origin main
@@ -39,7 +25,12 @@ validate() {
   printf '%s\n' "$version"
 }
 
+check_identities() {
+  "$root/.venv/bin/python" "$root/support/check-transport-identities.py"
+}
+
 package() {
+  check_identities
   hid_source="$root/.pio/build/teensy41/firmware.hex"
   serial_source="$root/.pio/build/teensy41-serial/firmware.hex"
   hid_destination="$root/release/programmor-test-device-teensy41-rawhid-v$version.hex"
@@ -55,6 +46,7 @@ package() {
 
 case "${1:-}" in
   validate) validate ;;
+  check-identities) check_identities ;;
   package) package ;;
-  *) echo "Use: support/release.sh validate|package" >&2; exit 2 ;;
+  *) echo "Use: support/release.sh validate|check-identities|package" >&2; exit 2 ;;
 esac
