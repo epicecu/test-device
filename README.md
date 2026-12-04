@@ -146,12 +146,14 @@ It intentionally has no user OAuth credentials and cannot push to Cloud.
 
 ## Version identity
 
-Firmware SemVer is stored in `VERSION`. Common1 encodes it as
-`major * 1,000,000 + minor * 1,000 + patch`; release `v0.2.0` therefore reports
-`2000`. Development firmware reports `shares_version = 7`, matching the
-repository-owned Config 1001 source and the Test adapter. App development
-stages this source directly; publishing Config 1001 remains a separate reviewed
-Cloud operation.
+The release version in `VERSION` determines Git tags and the version in the
+download filenames. Common1 reports the firmware and serial numbers selected
+for each transport, as listed above. The release gate checks the effective
+PlatformIO settings with `task release:identities:check`.
+
+The firmware reports Config `1001` and `shares_version = 8`, matching the
+repository-owned Device Config source. App development stages this source
+directly. Publishing Config 1001 is a separate reviewed Cloud operation.
 
 Device state is held in RAM and returns to documented defaults after reset.
 This firmware is for Programmor testing and demonstration, not production ECU

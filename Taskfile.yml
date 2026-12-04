@@ -35,6 +35,12 @@ tasks:
     cmds:
       - .venv/bin/python support/validate-config.py
 
+  release:identities:check:
+    desc: Check the firmware and serial identities selected for each transport
+    deps: [setup]
+    cmds:
+      - support/release.sh check-identities
+
   dependencies:check:
     desc: Verify local integration dependencies and schema provenance
     cmds:
@@ -143,5 +149,6 @@ tasks:
     cmds:
       - task: format:check
       - task: config:check
+      - task: release:identities:check
       - task: test
       - task: build
