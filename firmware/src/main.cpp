@@ -82,7 +82,8 @@ bool initialise_corelib(uint32_t serial) {
   config.callbacks.send_frame = send_frame;
   config.callbacks.transaction = transaction_received;
   return core.init(config) == CORELIB_OK &&
-         corelib_add_link(core.get(), kLinkId, nullptr) == CORELIB_OK;
+         (!transport::has_initial_link ||
+          corelib_add_link(core.get(), kLinkId, nullptr) == CORELIB_OK);
 }
 
 void service_request() {

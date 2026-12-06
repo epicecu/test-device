@@ -18,7 +18,8 @@ or build output.
 - USB serial `16c0:0483`
 - Programmor Config 1001, development version 8
 
-Ethernet is not supported by firmware `v0.2.0`.
+Firmware `v0.2.0` supports RawHID and USB serial. The Ethernet development
+target supports bench testing of boot and link status.
 
 ## Flash a release
 
@@ -48,8 +49,8 @@ task upload
 task upload:serial
 ```
 
-`task all` builds both transport images. `task upload` and `task upload:hid`
-upload RawHID; `task upload:serial` uploads USB serial. Each command uses
+`task all` builds all three transport images. `task upload` and `task upload:hid`
+upload RawHID. `task upload:serial` uploads USB serial. Each command uses
 PlatformIO's headless Teensy loader. The Teensy may require one physical
 PROGRAM-button press when first entering loader mode.
 
@@ -61,26 +62,49 @@ The firmware integrates:
   storage, interpolation and atomic Nanopb snapshots.
 
 Neither protocol handling nor lookup-table validation is reimplemented here.
-The two PlatformIO profiles select their own transport module and share the
+Each PlatformIO profile selects its own transport module. All three share the
 same device model and Corelib loop.
 
 ### Reported device identities
 
-Programmor shows a fixed demo identity for each firmware transport.
+Each firmware target has a fixed demo identity. The USB targets show their
+identity in Programmor. The Ethernet target prints its identity in the boot
+diagnostics.
 
 | Transport | Firmware number | Serial number |
 | --- | ---: | ---: |
 | USB RawHID | 2001 | 21660310 |
 | USB serial | 2002 | 21660320 |
-| Ethernet (reserved) | 2003 | 21660330 |
+| Ethernet development | 2003 | 21660330 |
 
 The Corelib node UUID still comes from the physical Teensy serial number.
 The fixed demo identities distinguish one board per transport in Programmor.
 
+### Build and boot Ethernet development firmware
+
+Connect the intended Teensy 4.1 over USB and disconnect other Teensy boards
+before uploading with the headless loader.
+
+```sh
+task build:ethernet
+task upload:ethernet
+```
+
+The image is `.pio/build/teensy41-ethernet/firmware.hex`. Watch for the three
+boot flashes, then open the Teensy's USB serial diagnostics at 115200 baud.
+The firmware prints `Ethernet dev: firmware=2003 serial=21660330 link=down`
+once a second with the cable unplugged. Connect the Ethernet cable to an
+active port and check for `link=up`. Unplug it and check that `link=down`
+returns. `link=error` means Ethernet hardware initialisation failed.
+
+The Ethernet target uses the FNET driver bundled with Teensyduino. It starts
+without an IP address or TLS configuration. USB serial carries diagnostics.
+GitHub releases continue to package the RawHID and USB serial images.
+
 ### Prepare Ethernet test credentials
 
-The TLS credential helper is available for the Ethernet development work.
-The current firmware targets still build USB RawHID and USB serial.
+The TLS credential helper is available for later secure connection work.
+The Ethernet boot and link checks use no certificates.
 
 ```sh
 task ethernet:credentials SERIAL=12345670
@@ -102,6 +126,7 @@ task test
 task build
 task build:hid
 task build:serial
+task build:ethernet
 ```
 
 Native tests exercise every Share and invalid-update preservation. The physical

@@ -10,6 +10,8 @@ corelib_serial_decoder_t decoder{};
 } // namespace
 
 namespace transport {
+const bool has_initial_link = true;
+
 void begin() { Serial.begin(115200); }
 
 void poll(ReceiveFrame receive, uint64_t now_ms) {

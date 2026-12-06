@@ -4,6 +4,8 @@
 #include <Arduino.h>
 
 namespace transport {
+const bool has_initial_link = true;
+
 void begin() {}
 
 void poll(ReceiveFrame receive, uint64_t now_ms) {

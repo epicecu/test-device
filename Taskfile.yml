@@ -60,6 +60,7 @@ tasks:
     cmds:
       - task: build:hid
       - task: build:serial
+      - task: build:ethernet
 
   build:hid:
     desc: Build the Teensy 4.1 RawHID firmware
@@ -72,6 +73,12 @@ tasks:
     deps: [generate:check]
     cmds:
       - .venv/bin/pio run --environment teensy41-serial
+
+  build:ethernet:
+    desc: Build the Teensy 4.1 Ethernet development firmware
+    deps: [generate:check]
+    cmds:
+      - .venv/bin/pio run --environment teensy41-ethernet
 
   upload:
     desc: Build and upload the default RawHID firmware
@@ -89,6 +96,12 @@ tasks:
     deps: [generate:check]
     cmds:
       - .venv/bin/pio run --environment teensy41-serial --target upload
+
+  upload:ethernet:
+    desc: Build and upload the Ethernet development firmware with the headless Teensy loader
+    deps: [generate:check]
+    cmds:
+      - .venv/bin/pio run --environment teensy41-ethernet --target upload
 
   e2e:
     desc: Run RawHID physical acceptance against a programmed Teensy
