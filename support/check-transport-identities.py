@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the effective USB identities and the reserved Ethernet identity."""
+"""Check the effective firmware identities of all three transport targets."""
 
 import json
 import re
@@ -19,7 +19,7 @@ config = {section: dict(options) for section, options in json.loads(result.stdou
 identities = {
     "env:teensy41": (2001, 21660310),
     "env:teensy41-serial": (2002, 21660320),
-    "identity_ethernet": (2003, 21660330),
+    "env:teensy41-ethernet": (2003, 21660330),
 }
 identity_defines = re.compile(
     r"(?:^|\s)-D\s*(PROGRAMMOR_(?:FIRMWARE_VERSION|REPORTED_SERIAL_NUMBER))"

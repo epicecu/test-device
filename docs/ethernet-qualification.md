@@ -29,6 +29,12 @@ and displayed the advancing hardware counter. Applying a starting number of
 5 reached the board and a fresh App process read it back. The App applied the
 original value of 0 and verified it after a second reconnect.
 
-The shared firmware still needs an Ethernet build profile pinned to a
-reviewed Corelib stream revision. Physical link-loss recovery, manual
-endpoint entry and a live App session on a router LAN remain to be verified.
+The shared firmware now has a development target for board boot and physical
+link checks. See the [build and upload steps](../README.md#build-and-boot-ethernet-development-firmware).
+On a Teensy 4.1, the diagnostics continued while the link went from down to
+up and back to down. The directly connected host reported matching carrier
+changes.
+
+Integrating the TLS endpoint and pinning the reviewed Corelib stream revision
+remain follow-up work. Recovery of an authenticated session after link loss,
+manual endpoints and a live App session on a router LAN still need verification.
