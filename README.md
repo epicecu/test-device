@@ -65,6 +65,32 @@ Neither protocol handling nor lookup-table validation is reimplemented here.
 Each PlatformIO profile selects its own transport module. All three share the
 same device model and Corelib loop.
 
+### Optional firmware receipt bench
+
+Use a local Corelib checkout containing `corelib/receipt.h` and a Table
+checkout matching the pinned version. Set the Task variables `CORELIB_DIR`
+and `TABLE_DIR` if these are outside their usual sibling locations.
+
+- `task build:firmware` compiles separate supervised RawHID and USB serial
+  images under `build/receipt/<environment>/firmware.hex`. This installs
+  the pinned Teensy toolchain if needed and leaves release images untouched.
+- `task test:firmware` runs the same C model and streaming SHA-256 provider
+  natively, including a 1 MiB transfer and malformed, interrupted and
+  repeated commands. It uses the framework installed by the preceding task.
+
+Only those bench images accept receipt-v1 Common 2 commands. The receiver
+hashes chunks in RAM and reports progress, completion or a failure code.
+It never installs the image, changes the device identity or writes to flash.
+The digest checks delivery only. Use an isolated trusted connection. After
+an interruption, explicitly abort the active transfer or reset the board,
+then begin again with a fresh transfer ID.
+
+For local integration tests, `build/firmware/firmware_receiver` reads binary
+records from standard input. Prefix each Common 2 publication with a two-byte
+little-endian length. A zero length probes status without publishing. Each
+record returns one 72-byte Common 2 status on standard output. End input on
+a record boundary to exit. Closing the process discards all state.
+
 ### Reported device identities
 
 Each firmware target has a fixed demo identity. The USB targets show their
