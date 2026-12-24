@@ -22,6 +22,20 @@ static void test_defaults_and_requests(void) {
   size_t size = 0u;
   assert(programmor_test_device_init(&device, 123456u, 1000u, 0u));
   assert(device.common.registry_id == 1001u);
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+  assert(programmor_test_device_encode(&device, true, 2u, payload,
+                                       sizeof(payload), &size));
+  assert(size == CORELIB_RECEIPT_STATUS_SIZE &&
+         payload[4] == CORELIB_RECEIPT_IDLE);
+  assert(
+      !programmor_test_device_encode(&device, true, 2u, payload, 71u, &size));
+#else
+  assert(!programmor_test_device_encode(&device, true, 2u, payload,
+                                        sizeof(payload), &size));
+#endif
+  assert(!programmor_test_device_publish(&device, true, 2u, NULL, 0u));
+  assert(programmor_test_device_encode(&device, false, 2u, payload,
+                                       sizeof(payload), &size));
   assert(device.common.shares_version == PROGRAMMOR_TEST_DEVICE_CONFIG_VERSION);
   assert(PROGRAMMOR_TEST_DEVICE_CONFIG_VERSION == 8u);
   assert(device.common.firmware_version == 1000u);

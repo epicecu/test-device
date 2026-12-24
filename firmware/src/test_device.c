@@ -146,6 +146,23 @@ static bool publish_share9(programmor_test_device_t *device,
   return true;
 }
 
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+static bool receipt_begin(void *state) {
+  mbedtls_sha256_init(state);
+  return mbedtls_sha256_starts_ret(state, 0) == 0;
+}
+
+static bool receipt_write(void *state, const uint8_t *data, size_t size) {
+  return mbedtls_sha256_update_ret(state, data, size) == 0;
+}
+
+static bool receipt_finish(void *state, uint8_t digest[32]) {
+  return mbedtls_sha256_finish_ret(state, digest) == 0;
+}
+
+static void receipt_clear(void *state) { mbedtls_sha256_free(state); }
+#endif
+
 bool programmor_test_device_init(programmor_test_device_t *device,
                                  uint32_t serial_number,
                                  uint32_t firmware_version, uint64_t now_ms) {
@@ -168,6 +185,15 @@ bool programmor_test_device_init(programmor_test_device_t *device,
   memset(device, 0, sizeof(*device));
   device->common.id = 2u;
   device->common.registry_id = 1001u;
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+  const corelib_receipt_hash_t hash = {&device->sha256, receipt_begin,
+                                       receipt_write, receipt_finish,
+                                       receipt_clear};
+  if (!corelib_receipt_init(&device->receipt, device->common.registry_id,
+                            hash)) {
+    return false;
+  }
+#endif
   device->common.serial_number = serial_number;
   device->common.shares_version = PROGRAMMOR_TEST_DEVICE_CONFIG_VERSION;
   device->common.firmware_version = firmware_version;
@@ -271,6 +297,12 @@ bool programmor_test_device_encode(const programmor_test_device_t *device,
     return false;
   }
   if (common) {
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+    if (share_id == 2u) {
+      *output_size = corelib_receipt_status(&device->receipt, output, capacity);
+      return *output_size != 0u;
+    }
+#endif
     return share_id == 1u &&
            encode_message(epicecu_programmor_common_v1_Common1_fields,
                           &device->common, output, capacity, output_size);
@@ -310,6 +342,12 @@ bool programmor_test_device_encode(const programmor_test_device_t *device,
 bool programmor_test_device_publish(programmor_test_device_t *device,
                                     bool common, uint32_t share_id,
                                     const uint8_t *data, size_t data_size) {
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+  if (device != NULL && common && share_id == 2u) {
+    return corelib_receipt_publish(&device->receipt, data, data_size) ==
+           CORELIB_RECEIPT_OK;
+  }
+#endif
   if (device == NULL || common) {
     return false;
   }

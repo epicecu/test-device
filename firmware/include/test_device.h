@@ -5,6 +5,10 @@
 #include "generated/common.pb.h"
 #include "generated/test.pb.h"
 
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+#include <corelib/receipt.h>
+#include <mbedtls/sha256.h>
+#endif
 #include <table/table.h>
 
 #include <stdbool.h>
@@ -50,6 +54,10 @@ typedef struct programmor_test_device {
   uint64_t next_telemetry_ms;
   uint64_t loop_window_ms;
   uint32_t loop_count;
+#if defined(PROGRAMMOR_RECEIPT_BENCH)
+  corelib_receipt_t receipt;
+  mbedtls_sha256_context sha256;
+#endif
 } programmor_test_device_t;
 
 bool programmor_test_device_init(programmor_test_device_t *device,

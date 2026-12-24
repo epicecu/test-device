@@ -51,9 +51,16 @@ tasks:
     desc: Build and run native device-model tests
     deps: [generate:check, dependencies:check]
     cmds:
-      - cmake -S . -B {{.BUILD_DIR}} -DCORELIB_DIR={{.CORELIB_DIR}} -DTABLE_DIR={{.TABLE_DIR}} -DCMAKE_BUILD_TYPE=Debug
+      - cmake -S . -B {{.BUILD_DIR}} -DCORELIB_DIR={{.CORELIB_DIR}} -DTABLE_DIR={{.TABLE_DIR}} -DPROGRAMMOR_RECEIPT_BENCH=OFF -DCMAKE_BUILD_TYPE=Debug
       - cmake --build {{.BUILD_DIR}} --parallel
       - ctest --test-dir {{.BUILD_DIR}} --output-on-failure
+
+  test:firmware:
+    desc: Exercise the optional Common 2 bench receiver with the local Corelib checkout
+    cmds:
+      - cmake -S . -B build/firmware -DCORELIB_DIR="{{.CORELIB_DIR}}" -DTABLE_DIR="{{.TABLE_DIR}}" -DPROGRAMMOR_RECEIPT_BENCH=ON -DCMAKE_BUILD_TYPE=Debug
+      - cmake --build build/firmware --parallel
+      - ctest --test-dir build/firmware --output-on-failure
 
   build:
     desc: Build every Teensy 4.1 transport firmware
@@ -61,6 +68,15 @@ tasks:
       - task: build:hid
       - task: build:serial
       - task: build:ethernet
+
+  build:firmware:
+    desc: Compile isolated Teensy USB bench firmware with the local Common 2 receipt service
+    deps: [generate:check]
+    env:
+      PROGRAMMOR_RECEIPT_CORELIB: '{{.CORELIB_DIR}}'
+      PLATFORMIO_BUILD_DIR: '{{.ROOT_DIR}}/build/receipt'
+    cmds:
+      - .venv/bin/pio run --environment teensy41 --environment teensy41-serial
 
   build:hid:
     desc: Build the Teensy 4.1 RawHID firmware
@@ -154,7 +170,7 @@ tasks:
   format:check:
     desc: Check owned source formatting and whitespace
     cmds:
-      - '{{.CLANG_FORMAT}} --dry-run --Werror firmware/include/*.h firmware/src/main.cpp firmware/src/test_device.c firmware/src/transports/*.cpp tests/native/test_device_test.c'
+      - '{{.CLANG_FORMAT}} --dry-run --Werror firmware/include/*.h firmware/src/main.cpp firmware/src/test_device.c firmware/src/transports/*.cpp tests/native/*.c'
       - git diff --check
 
   all:

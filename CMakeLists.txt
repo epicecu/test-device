@@ -46,3 +46,26 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(test_device_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME test_device_tests COMMAND test_device_tests)
+
+option(PROGRAMMOR_RECEIPT_BENCH "Enable the test-only Common 2 receipt model" OFF)
+if(PROGRAMMOR_RECEIPT_BENCH)
+  set(TEENSY_FRAMEWORK "$ENV{HOME}/.platformio/packages/framework-arduinoteensy"
+      CACHE PATH "Teensy framework from the pinned PlatformIO environment")
+  set(SHA_DIR "${TEENSY_FRAMEWORK}/libraries/FNET/src/third_party/mbedtls-2.12.0/src")
+  if(NOT EXISTS "${SHA_DIR}/sha256.c")
+    message(FATAL_ERROR "Run task build:hid first or set TEENSY_FRAMEWORK")
+  endif()
+  target_sources(test_device_model PRIVATE "${CORELIB_DIR}/src/corelib/receipt.c"
+    "${SHA_DIR}/sha256.c" "${SHA_DIR}/platform_util.c")
+  target_include_directories(test_device_model PUBLIC "${SHA_DIR}")
+  target_compile_definitions(test_device_model PUBLIC PROGRAMMOR_RECEIPT_BENCH=1
+    MBEDTLS_CONFIG_FILE="receipt_hash_config.h")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_executable(firmware_receiver tests/native/firmware_receiver.c)
+  add_test(NAME receipt_test COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/native/receipt_test.py" "$<TARGET_FILE:firmware_receiver>")
+  target_link_libraries(firmware_receiver PRIVATE test_device_model)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(firmware_receiver PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+endif()
